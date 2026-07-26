@@ -1,5 +1,7 @@
 # Client Finder
 
+![Client Finder Showcase](screenshot.png)
+
 Free cold email automation tool with AI-powered personalized emails. Scrapes businesses, finds real emails, writes personalized cold emails, and sends them with tracking.
 
 **100% free to use.** All APIs have free tiers — no credit card required.
