@@ -4,7 +4,6 @@ Serper.dev Google Maps Scraper
 Uses Serper API for reliable Google Maps business data.
 No scraping, no proxies, no blocks.
 
-Created by: Mustapha Elasri
 """
 
 import requests

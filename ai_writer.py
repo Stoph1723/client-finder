@@ -4,7 +4,6 @@ AI Email Writer
 Uses OpenRouter free AI to write personalized cold emails.
 Reads business websites for extra personalization.
 
-Created by: Mustapha Elasri
 """
 
 import sys

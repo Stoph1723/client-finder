@@ -4,7 +4,6 @@ Email Tracker
 Checks Brevo API for email opens and sends Telegram alerts.
 Saves sent emails to track who opened what.
 
-Created by: Mustapha Elasri
 """
 
 import os

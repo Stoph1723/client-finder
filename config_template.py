@@ -8,9 +8,6 @@ Setup:
   # Then edit config.py with your keys
 
 All services below have FREE tiers. No credit card needed.
-
-Created by: Mustapha Elasri
-GitHub: https://github.com/Stoph1723/lead-generator-pro
 """
 
 import subprocess
@@ -149,7 +146,7 @@ AI_MODEL = "llama-3.3-70b-versatile"
 
 SENDER_NAME = "Your Name"
 SENDER_TITLE = ""
-SENDER_PORTFOLIO = "See what I've built: https://github.com/YourUsername/lead-generator-pro"
+SENDER_PORTFOLIO = "See what I've built: https://github.com/YourUsername/your-repo"
 SENDER_EMAIL = "your@email.com"  # Must be verified in Brevo
 SENDER_NAME_EMAIL = "Your Name"
 

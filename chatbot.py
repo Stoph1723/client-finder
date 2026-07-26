@@ -4,7 +4,6 @@ Telegram AI Chatbot
 Conversational Telegram bot that knows about your client finder tool.
 Powered by OpenRouter AI with full context about leads, emails, and stats.
 
-Created by: Mustapha Elasri
 """
 
 import os

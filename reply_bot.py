@@ -14,7 +14,6 @@ Commands:
   reply: <client message> — Get AI reply
   send: <email> | <subject> | <body> — Send email directly
 
-Created by: Mustapha Elasri
 """
 
 import sys
@@ -78,7 +77,7 @@ def _ai_generate(prompt: str) -> str:
 
     services_text = "\n".join(f"- {s}" for s in MY_SERVICES)
 
-    system_prompt = f"""You are Mustapha Elasri, a Python bot developer.
+    system_prompt = f"""You are a Python bot developer.
 You reply to client emails professionally but casually — like a real person.
 
 Your services:

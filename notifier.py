@@ -3,7 +3,6 @@ Telegram Notifier
 =================
 Sends alerts to your Telegram.
 
-Created by: Mustapha Elasri
 """
 
 import requests

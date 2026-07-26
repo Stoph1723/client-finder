@@ -4,7 +4,6 @@ Email Dork Finder v5 - FREE PROXY BYPASS
 Fresh free proxies to bypass network blocks.
 No account, no API, no installation.
 
-Created by: Mustapha Elasri
 """
 
 import sys

@@ -4,7 +4,6 @@ Email Finder
 Finds emails from business websites.
 Also finds websites for businesses that don't have one.
 
-Created by: Mustapha Elasri
 """
 
 import sys

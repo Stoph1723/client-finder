@@ -4,7 +4,6 @@ Gmail Inbox Monitor
 Checks Gmail for client replies using IMAP.
 Shows unread replies in Telegram.
 
-Created by: Mustapha Elasri
 """
 
 import imaplib

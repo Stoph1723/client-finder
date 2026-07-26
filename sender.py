@@ -4,7 +4,6 @@ Email Sender (Brevo API)
 Sends cold emails via Brevo Transactional Email API.
 Validates emails (MX check) before sending.
 
-Created by: Mustapha Elasri
 """
 
 import time

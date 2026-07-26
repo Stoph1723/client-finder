@@ -4,7 +4,6 @@ Business Scraper
 Uses Lead Generator Pro's existing scraper.
 Filters out unwanted business types.
 
-Created by: Mustapha Elasri
 """
 
 import sys

@@ -9,7 +9,6 @@ Usage:
     python -m client_finder.main
     python -m client_finder.main --query "dentist" --location "London UK" --dork
 
-Created by: Mustapha Elasri
 """
 
 import sys
@@ -53,7 +52,7 @@ def print_header():
     print("|" + " " * 62 + "|")
     print("+" + "=" * 62 + "+")
     print(f"{Colors.RESET}")
-    print(f"  {Colors.DIM}Created by Mustapha Elasri{Colors.RESET}")
+    print(f"  {Colors.DIM}Free to use — all APIs have free tiers{Colors.RESET}")
     print()
 
 
