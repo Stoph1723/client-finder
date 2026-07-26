@@ -4,6 +4,7 @@ Email Finder
 Finds emails from business websites.
 Also finds websites for businesses that don't have one.
 
+Created by: Mustapha Elasri
 """
 
 import sys
@@ -94,8 +95,11 @@ def find_email(business: Dict) -> Optional[str]:
     if not website.startswith("http"):
         website = "https://" + website
 
-    config = ScraperConfig(fast_mode=True)
-    extractor = WebsiteIntelligenceExtractor(config)
+    try:
+        config = ScraperConfig(fast_mode=True)
+        extractor = WebsiteIntelligenceExtractor(config)
+    except Exception:
+        return None
 
     try:
         info = extractor.find_contacts(website)
@@ -103,9 +107,12 @@ def find_email(business: Dict) -> Optional[str]:
             if not business.get("category") or business.get("category") == "website":
                 desc = info.get("description", "")
                 if desc:
-                    btype = extractor.classify_business(desc)
-                    if btype != "unknown":
-                        business["category"] = btype
+                    try:
+                        btype = extractor.classify_business(desc)
+                        if btype != "unknown":
+                            business["category"] = btype
+                    except Exception:
+                        pass
             return info["emails"][0]
     except Exception:
         pass
@@ -147,4 +154,15 @@ def find_emails_batch(businesses: List[Dict], max_workers: int = 20) -> List[Dic
 
     found = sum(1 for b in results if b.get("email"))
     print(f"  Found {found}/{len(results)} emails")
-    return results
+
+    seen = set()
+    unique = []
+    for b in results:
+        email = b.get("email", "").lower()
+        if email and email in seen:
+            continue
+        if email:
+            seen.add(email)
+        unique.append(b)
+
+    return unique

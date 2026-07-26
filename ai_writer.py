@@ -4,6 +4,7 @@ AI Email Writer
 Uses OpenRouter free AI to write personalized cold emails.
 Reads business websites for extra personalization.
 
+Created by: Mustapha Elasri
 """
 
 import sys
@@ -13,7 +14,6 @@ import json
 import time
 import requests
 from typing import Dict, Optional
-from urllib.parse import urljoin
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -41,7 +41,12 @@ def _read_website(website: str) -> str:
     if not website.startswith("http"):
         website = "https://" + website
 
-    crawler = AntiBypassCrawler(timeout=10, max_retries=1, fast_mode=True)
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
+
+    def _fetch_with_timeout(url, timeout=8):
+        crawler = AntiBypassCrawler(timeout=timeout, max_retries=1, fast_mode=True)
+        return crawler.fetch(url)
+
     info_parts = []
 
     pages_to_check = [
@@ -55,7 +60,10 @@ def _read_website(website: str) -> str:
     for path, label in pages_to_check:
         url = website.rstrip("/") + path
         try:
-            html = crawler.fetch(url)
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                future = executor.submit(_fetch_with_timeout, url, 8)
+                html = future.result(timeout=10)
+
             if not html:
                 continue
 
@@ -182,38 +190,24 @@ def write_cold_email(business: Dict) -> Optional[Dict]:
 
 Write in {lang_name} language.
 
-Use this EXACT format — only change the business name and the 4 services:
+Rules:
+- Start with "Hi {biz_name} team,"
+- First line: mention something SPECIFIC about their business (rating, reviews, what they do, location)
+- Pick 3-4 services from the list BELOW that are MOST relevant to a {biz_category}
+- A {biz_category} cares about different things than a gym or restaurant
+- Keep it short and direct
+- 50-100 words total
+- No buzzwords, no emojis
+- ALWAYS end with: {greeting}\\n{SENDER_NAME}\\n{SENDER_PORTFOLIO}
 
-Subject: Quick question about your business
-
-Body:
-Hi [business name] team,
-
-I found your website business and wanted to reach out.
-
-I'm a Python developer specializing in automation bots. I can build:
-
-- [Service 1]
-- [Service 2]
-- [Service 3]
-- [Service 4]
-
-I work fast and deliver clean, working code.
-
-Interested? Just reply to this email.
-
-{greeting}
-{SENDER_NAME}
-{SENDER_PORTFOLIO}
-
-Pick 4 services from the list below that fit a {biz_category}:
-
+Services (pick the best 3-4 for THIS business):
 {services_text}
 
 Return ONLY valid JSON: {{"subject": "...", "body": "..."}}"""
 
     try:
         for attempt in range(3):
+            content = None
             if AI_PROVIDER == "gemini" and GEMINI_API_KEY:
                 response = requests.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/{AI_MODEL}:generateContent?key={GEMINI_API_KEY}",
@@ -222,8 +216,12 @@ Return ONLY valid JSON: {{"subject": "...", "body": "..."}}"""
                     timeout=30,
                 )
                 if response.status_code == 200:
-                    data = response.json()
-                    content = data["candidates"][0]["content"]["parts"][0]["text"]
+                    try:
+                        data = response.json()
+                        content = data["candidates"][0]["content"]["parts"][0]["text"]
+                    except (KeyError, IndexError, TypeError) as e:
+                        print(f"  [!] Gemini response parse error: {e}")
+                        break
                 elif response.status_code == 429:
                     wait = (attempt + 1) * 10
                     print(f"  [!] Rate limited, waiting {wait}s...")
@@ -253,11 +251,15 @@ Return ONLY valid JSON: {{"subject": "...", "body": "..."}}"""
                     time.sleep(wait)
                     continue
                 if response.status_code == 200:
-                    data = response.json()
-                    if "choices" not in data or not data["choices"]:
-                        print(f"  [!] AI returned no choices")
-                        return _fallback_email(business)
-                    content = data["choices"][0]["message"]["content"]
+                    try:
+                        data = response.json()
+                        if "choices" not in data or not data["choices"]:
+                            print(f"  [!] AI returned no choices")
+                            return _fallback_email(business)
+                        content = data["choices"][0]["message"]["content"]
+                    except (KeyError, IndexError, TypeError) as e:
+                        print(f"  [!] Groq response parse error: {e}")
+                        break
                 else:
                     print(f"  [!] AI error {response.status_code}")
                     break
@@ -282,14 +284,21 @@ Return ONLY valid JSON: {{"subject": "...", "body": "..."}}"""
                     time.sleep(wait)
                     continue
                 if response.status_code == 200:
-                    data = response.json()
-                    if "choices" not in data or not data["choices"]:
-                        print(f"  [!] AI returned no choices")
-                        return _fallback_email(business)
-                    content = data["choices"][0]["message"]["content"]
+                    try:
+                        data = response.json()
+                        if "choices" not in data or not data["choices"]:
+                            print(f"  [!] AI returned no choices")
+                            return _fallback_email(business)
+                        content = data["choices"][0]["message"]["content"]
+                    except (KeyError, IndexError, TypeError) as e:
+                        print(f"  [!] OpenRouter response parse error: {e}")
+                        break
                 else:
                     print(f"  [!] AI error {response.status_code}")
                     break
+
+            if content is None:
+                continue
 
             content = content.strip()
             if content.startswith("```"):
@@ -337,6 +346,8 @@ Return ONLY valid JSON: {{"subject": "...", "body": "..."}}"""
                 body = body.rstrip("}").rstrip()
                 if SENDER_NAME not in body:
                     body = body.rstrip() + "\n\n" + greeting + "\n" + SENDER_NAME + "\n" + SENDER_PORTFOLIO
+                elif SENDER_PORTFOLIO not in body:
+                    body = body.rstrip() + "\n" + SENDER_PORTFOLIO
                 result["body"] = body
                 if detected_lang != "en" and greeting != "Best,":
                     body = result["body"]

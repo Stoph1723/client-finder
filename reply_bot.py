@@ -30,7 +30,10 @@ from client_finder.config import (
     TELEGRAM_BOT_TOKEN,
     TELEGRAM_CHAT_ID,
     OPENROUTER_API_KEY,
+    GROQ_API_KEY,
+    GEMINI_API_KEY,
     AI_MODEL,
+    AI_PROVIDER,
     SENDER_NAME,
     MY_SERVICES,
 )
@@ -76,8 +79,8 @@ def _get_updates():
 
 
 def _ai_generate(prompt: str) -> str:
-    """Generate AI response."""
-    if not OPENROUTER_API_KEY:
+    """Generate AI response using Groq, Gemini, or OpenRouter."""
+    if not GROQ_API_KEY and not GEMINI_API_KEY and not OPENROUTER_API_KEY:
         return "AI not configured."
 
     services_text = "\n".join(f"- {s}" for s in MY_SERVICES)
@@ -98,27 +101,61 @@ Rules:
 - Don't be pushy"""
 
     try:
-        response = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {OPENROUTER_API_KEY}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": AI_MODEL,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": prompt},
-                ],
-                "temperature": 0.7,
-                "max_tokens": 300,
-            },
-            timeout=30,
-        )
-
-        if response.status_code == 200:
-            data = response.json()
-            return data["choices"][0]["message"]["content"].strip()
+        if AI_PROVIDER == "gemini" and GEMINI_API_KEY:
+            full_prompt = f"{system_prompt}\n\nUser: {prompt}"
+            response = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{AI_MODEL}:generateContent?key={GEMINI_API_KEY}",
+                headers={"Content-Type": "application/json"},
+                json={"contents": [{"parts": [{"text": full_prompt}]}]},
+                timeout=30,
+            )
+            if response.status_code == 200:
+                data = response.json()
+                return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        elif AI_PROVIDER == "groq" and GROQ_API_KEY:
+            response = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {GROQ_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": AI_MODEL,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": prompt},
+                    ],
+                    "temperature": 0.7,
+                    "max_tokens": 300,
+                },
+                timeout=30,
+            )
+            if response.status_code == 200:
+                data = response.json()
+                return data["choices"][0]["message"]["content"].strip()
+        elif OPENROUTER_API_KEY:
+            response = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": AI_MODEL,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": prompt},
+                    ],
+                    "temperature": 0.7,
+                    "max_tokens": 300,
+                },
+                timeout=30,
+            )
+            if response.status_code == 200:
+                data = response.json()
+                return data["choices"][0]["message"]["content"].strip()
+        else:
+            return "AI not configured."
     except Exception as e:
         return f"AI error: {e}"
 
@@ -249,7 +286,7 @@ def run_bot():
     """Run the Telegram bot."""
     print("=" * 50)
     print("  TELEGRAM BOT RUNNING")
-    print("  https://t.me/YourBotUsername")
+    print("  https://t.me/client_finder12bot")
     print("=" * 50)
     print()
     print("  Commands:")

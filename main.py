@@ -524,6 +524,7 @@ def run_serper_interactive():
     print()
 
     from client_finder.config import SERPER_API_KEY, MAX_BUSINESSES, MAX_EMAILS_TO_SEND, ENRICHMENT_WORKERS
+    from client_finder.notifier import send_telegram as _send_tg
     if not SERPER_API_KEY:
         print_error("SERPER_API_KEY not set in config.py")
         print(f"  Sign up: {Colors.CYAN}https://serper.dev{Colors.RESET}")
@@ -613,7 +614,7 @@ def run_serper_interactive():
 
     if not with_email:
         print_error("No emails found")
-        send_telegram(f"<b>Google Maps Mode</b>\n\nSearched {len(businesses)} businesses\nNo emails found.")
+        _send_tg(f"<b>Google Maps Mode</b>\n\nSearched {len(businesses)} businesses\nNo emails found.")
         return
 
     # Write AI emails
@@ -641,7 +642,7 @@ def run_serper_interactive():
             msg_lines = [f"🔍 Dry Run: Found {len(to_send)} emails ({category} in {city}):"]
             for item in to_send[:10]:
                 msg_lines.append(f"  → {item['name']} ({item['email']})")
-            send_telegram("\n".join(msg_lines))
+            _send_tg("\n".join(msg_lines))
         print(f"\n  {Colors.YELLOW}DRY RUN — No emails sent{Colors.RESET}")
         return
 
@@ -651,7 +652,6 @@ def run_serper_interactive():
 
     # Track
     from client_finder.tracker import track_email_sent, check_opens
-    from client_finder.notifier import send_telegram
     for r in result.get("results", []):
         if r["status"] == "sent":
             track_email_sent(name=r.get("name", ""), email=r["email"], subject=r["subject"])
@@ -666,7 +666,7 @@ def run_serper_interactive():
         for r in result.get("results", [])[:10]:
             if r["status"] == "sent":
                 msg_lines.append(f"  → {r['name']} ({r['email']})")
-        send_telegram("\n".join(msg_lines))
+        _send_tg("\n".join(msg_lines))
 
     print(f"\n  {Colors.GREEN}Done!{Colors.RESET} Sent {result['sent']}, Failed {result['failed']}")
 

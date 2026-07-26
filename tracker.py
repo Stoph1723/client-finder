@@ -4,6 +4,7 @@ Email Tracker
 Checks Brevo API for email opens and sends Telegram alerts.
 Saves sent emails to track who opened what.
 
+Created by: Mustapha Elasri
 """
 
 import os
@@ -22,8 +23,16 @@ TRACKING_FILE = os.path.join(os.path.dirname(__file__), "..", "output", "trackin
 def _load_tracking() -> Dict:
     """Load tracking data from file."""
     if os.path.exists(TRACKING_FILE):
-        with open(TRACKING_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
+        try:
+            with open(TRACKING_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if not isinstance(data, dict):
+                return {"sent": [], "opened": [], "replied": []}
+            if "sent" not in data:
+                data["sent"] = []
+            return data
+        except (json.JSONDecodeError, IOError):
+            return {"sent": [], "opened": [], "replied": []}
     return {"sent": [], "opened": [], "replied": []}
 
 

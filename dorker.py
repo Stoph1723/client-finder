@@ -54,7 +54,7 @@ class FreeProxyManager:
         print("    Fetching fresh proxies...")
         for src in PROXY_SOURCES:
             try:
-                r = requests.get(src, timeout=8)
+                r = requests.get(src, timeout=10)
                 if r.status_code == 200:
                     for line in r.text.strip().splitlines():
                         line = line.strip()
@@ -66,8 +66,11 @@ class FreeProxyManager:
                             self._proxies.append(line)
             except Exception:
                 continue
-        random.shuffle(self._proxies)
-        print(f"    Got {len(self._proxies)} proxies")
+        if not self._proxies:
+            print("    Warning: No proxies fetched. Searches will use direct connections.")
+        else:
+            random.shuffle(self._proxies)
+            print(f"    Got {len(self._proxies)} proxies")
 
     def get(self) -> Optional[str]:
         for _ in range(len(self._proxies)):

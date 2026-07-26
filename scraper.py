@@ -38,8 +38,12 @@ def scrape_businesses(query: str, location: str, max_results: int = 50) -> List[
     config.max_results_per_query = max_results
     config.fast_mode = True
 
-    scraper = GoogleMapsScraper(config)
-    leads = scraper.search(query, location, max_results=max_results) or []
+    try:
+        scraper = GoogleMapsScraper(config)
+        leads = scraper.search(query, location, max_results=max_results) or []
+    except Exception as e:
+        print(f"  [!] Scraper error: {e}")
+        return []
 
     businesses = []
     excluded_count = 0

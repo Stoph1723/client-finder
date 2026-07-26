@@ -139,8 +139,11 @@ def _get_ai_response(user_message: str, chat_history: List[Dict]) -> str:
                     continue
 
                 if response.status_code == 200:
-                    data = response.json()
-                    return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    try:
+                        data = response.json()
+                        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    except (KeyError, IndexError, TypeError):
+                        return "AI returned an unexpected response. Try again."
                 return f"AI error (status {response.status_code}). Try again later."
             elif AI_PROVIDER == "groq" and GROQ_API_KEY:
                 messages = [{"role": "system", "content": system_context}]
