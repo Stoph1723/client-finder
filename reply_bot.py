@@ -14,6 +14,7 @@ Commands:
   reply: <client message> — Get AI reply
   send: <email> | <subject> | <body> — Send email directly
 
+Created by: Mustapha Elasri
 """
 
 import sys
@@ -35,8 +36,12 @@ from client_finder.config import (
 )
 from client_finder.notifier import send_telegram
 from client_finder.tracker import stats_to_telegram, check_opens
-from client_finder.inbox import check_replies, notify_new_replies
 from client_finder.sender import send_email
+
+try:
+    from client_finder.inbox import check_replies
+except ImportError:
+    check_replies = None
 
 TELEGRAM_API = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}"
 _offset = 0
@@ -77,7 +82,7 @@ def _ai_generate(prompt: str) -> str:
 
     services_text = "\n".join(f"- {s}" for s in MY_SERVICES)
 
-    system_prompt = f"""You are a Python bot developer.
+    system_prompt = f"""You are Mustapha Elasri, a Python bot developer.
 You reply to client emails professionally but casually — like a real person.
 
 Your services:
@@ -155,6 +160,9 @@ def _handle_message(text: str, chat_id: str):
         return
 
     if text_lower == "/inbox":
+        if not check_replies:
+            _send_message("Gmail inbox monitoring not configured.", chat_id)
+            return
         _send_message("Checking Gmail for replies...", chat_id)
         replies = check_replies()
 
@@ -241,7 +249,7 @@ def run_bot():
     """Run the Telegram bot."""
     print("=" * 50)
     print("  TELEGRAM BOT RUNNING")
-    print("  https://t.me/client_finder12bot")
+    print("  https://t.me/YourBotUsername")
     print("=" * 50)
     print()
     print("  Commands:")
