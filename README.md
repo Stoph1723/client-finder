@@ -4,6 +4,8 @@ Free cold email automation tool with AI-powered personalized emails. Scrapes bus
 
 **100% free to use.** All APIs have free tiers — no credit card required.
 
+**Created by Mustapha Elasri** — [GitHub](https://github.com/Stoph1723)
+
 ---
 
 ## What It Does
@@ -49,11 +51,6 @@ Free cold email automation tool with AI-powered personalized emails. Scrapes bus
 - Real-time notifications when emails are sent
 - Lead summary with business details
 - Create bot via @BotFather (free)
-
-### Inbox Monitoring
-- Gmail IMAP integration
-- Auto-checks for replies
-- Notifies you of new responses
 
 ### Google Maps Search
 - Direct Google Maps data via Serper API
@@ -308,4 +305,9 @@ client-finder/
 
 ## License
 
-Free to use. No warranty. Use responsibly.
+**Created by Mustapha Elasri** — [GitHub](https://github.com/Stoph1723)
+
+Free to use for personal and commercial purposes.
+**You may NOT sell this software or claim it as your own.**
+You may modify it for your own use but must keep this credit.
+No warranty. Use responsibly.
