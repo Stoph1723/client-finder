@@ -9,6 +9,7 @@ Usage:
     python -m client_finder.main
     python -m client_finder.main --query "dentist" --location "London UK" --dork
 
+Created by: Mustapha Elasri
 """
 
 import sys
@@ -641,6 +642,7 @@ def run_serper_interactive():
 
     # Track
     from client_finder.tracker import track_email_sent, check_opens
+    from client_finder.notifier import send_telegram
     for r in result.get("results", []):
         if r["status"] == "sent":
             track_email_sent(name=r.get("name", ""), email=r["email"], subject=r["subject"])
