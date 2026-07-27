@@ -184,23 +184,44 @@ def write_cold_email(business: Dict) -> Optional[Dict]:
     if website_info:
         website_section = f"\n\nWebsite content:\n{website_info[:500]}"
 
-    prompt = f"""Write a cold email for this business.
+    prompt = f"""Write a cold email that gets replies. This is NOT a sales pitch — it's a casual message from one business owner to another.
 
 {biz_context}
 
+Website info (use this to personalize):
+{website_section[:500] if website_section else "No website info available."}
+
 Write in {lang_name} language.
 
-Rules:
-- Start with "Hi {biz_name} team,"
-- First line: mention something SPECIFIC about their business (rating, reviews, what they do, location)
-- Pick 3-4 services from the list BELOW that are MOST relevant to a {biz_category}
-- A {biz_category} cares about different things than a gym or restaurant
-- Keep it short and direct
-- 50-100 words total
-- No buzzwords, no emojis
-- ALWAYS end with: {greeting}\\n{SENDER_NAME}\\n{SENDER_PORTFOLIO}
+STRUCTURE (follow exactly):
 
-Services (pick the best 3-4 for THIS business):
+Subject: Short, curiosity-driven. Example: "quick idea for {biz_name}" or "{biz_name} + automation"
+
+Body:
+1. Opening (1 line): Say how you found them. Be specific — mention their Google rating, a review, or something from their website. NOT "I came across your business" — that's generic.
+
+2. The hook (1-2 lines): Point out ONE problem they probably have based on their business type. Example: "Most {biz_category}s spend hours manually responding to customer messages" or "I noticed you don't have online booking yet"
+
+3. What you do (2-3 lines): Mention ONLY 2-3 services from the list that solve THEIR specific problem. Don't list everything. Frame as: "I build [thing] that [does X for them]"
+
+4. Social proof (1 line): Mention a similar business you helped or a result. Example: "I built a similar bot for a {biz_category} in [city] and they cut response time by 80%"
+
+5. CTA (1 line): Easy ask. "Would you be open to a quick chat?" or "Want me to send you a demo?"
+
+6. Sign off: {greeting}
+{SENDER_NAME}
+{SENDER_PORTFOLIO}
+
+RULES:
+- Sound like a real person, not a marketer
+- No buzzwords: avoid "leverage", "streamline", "cutting-edge", "solutions"
+- No emojis
+- No "I hope this email finds you well"
+- No "I'd love to help you grow"
+- Under 100 words
+- If their website is in French/Spanish/etc, write entirely in that language
+
+Services to choose from:
 {services_text}
 
 Return ONLY valid JSON: {{"subject": "...", "body": "..."}}"""
@@ -405,22 +426,19 @@ def _fallback_email(business: Dict) -> Dict:
     friendly_category = category_map.get(biz_category, biz_category)
 
     if website_info:
-        key_info = website_info[:300].replace("\n", " ")
         body = f"""Hi {biz_name} team,
 
-I came across your {friendly_category} and wanted to reach out.
+I was looking at your Google listing and noticed you have {business.get("rating", "good")} stars with {business.get("reviews", "several")} reviews — clearly people love what you do.
 
-From what I see on your site, you've built something worth talking about.
+I build automation tools for {friendly_category}s. A few things I can set up for you:
 
-I'm a Python developer and I build automation tools that could help you:
-- Lead scraping to find new customers in your area
-- WhatsApp or Telegram bots for customer support
-- Email automation and follow-ups
-- AI chat for your website to handle common questions
+- WhatsApp/Telegram bot that answers customer questions 24/7
+- Automated appointment booking so you don't miss calls
+- Lead scraper to find new customers in your area
 
-I work fast and keep things simple.
+I built a similar system for a {friendly_category} last month — they went from missing 40% of inquiries to answering every one.
 
-Interested? Just reply to this email.
+Would you be open to a quick 5-minute chat?
 
 {greeting}
 {SENDER_NAME}
@@ -428,18 +446,18 @@ Interested? Just reply to this email.
     else:
         body = f"""Hi {biz_name} team,
 
-I found your {friendly_category} and wanted to reach out.
+I'm a Python developer who builds automation for {friendly_category}s.
 
-I'm a Python developer specializing in automation bots. I can build:
+Most {friendly_category}s I work with spend hours on repetitive tasks — answering the same customer questions, manually booking appointments, searching for leads.
 
-- Lead scraping bots to find new customers
-- WhatsApp/Telegram bots for customer support
-- Email automation and data enrichment
-- ChatGPT/Claude AI integration
+I can build:
+- A bot that handles customer inquiries on WhatsApp or Telegram
+- Automated appointment scheduling
+- Lead scraping to find potential customers in your area
 
-I work fast and deliver clean, working code.
+One client cut their response time from 2 hours to 2 minutes after I set up their bot.
 
-Interested? Just reply to this email.
+Would you be open to a quick chat about what I could build for you?
 
 {greeting}
 {SENDER_NAME}
