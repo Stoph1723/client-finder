@@ -4,3 +4,7 @@ config.py
 tracking.json
 .env
 *.log
+upwork_bot.py
+proposal_writer.py
+followup_bot.py
+proposals.json
