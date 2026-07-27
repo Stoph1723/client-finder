@@ -26,48 +26,13 @@ from client_finder.config import (
 
 
 def validate_email(email: str) -> bool:
-    """Validate email by checking MX record exists and filtering junk."""
+    """Basic format check only — Brevo will handle delivery."""
     if not email or "@" not in email:
         return False
-
-    local = email.split("@")[0].lower()
     domain = email.split("@")[1].lower()
-
-    # Filter placeholder emails
-    placeholders = ["your", "example", "test", "admin",
-                    "email", "user", "name", "sample", "demo", "placeholder",
-                    "changeme", "replace", "insert", "me", "someone", "anyone"]
-    for p in placeholders:
-        if local == p or local.startswith(p + ".") or local.startswith(p + "_") or local.startswith(p + "-"):
-            return False
-
-    # Filter fake domains
-    fake_domains = ["example.com", "test.com", "mysite.com", "yourdomain.com",
-                    "domain.com", "email.com", "website.com", "company.com"]
-    for d in fake_domains:
-        if domain == d or domain.endswith("." + d):
-            return False
-
-    # Filter domains starting with www
-    if domain.startswith("www."):
+    if "." not in domain:
         return False
-
-    if dns is None:
-        return True
-
-    try:
-        dns.resolver.resolve(domain, "MX", lifetime=5)
-        return True
-    except dns.resolver.NXDOMAIN:
-        return False
-    except dns.resolver.NoAnswer:
-        return False
-    except dns.resolver.NoNameservers:
-        return False
-    except dns.resolver.Timeout:
-        return False
-    except Exception:
-        return False
+    return True
 
 
 def send_email(to_email: str, subject: str, body: str) -> bool:
